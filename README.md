@@ -4,7 +4,28 @@
 
 How should a warehouse split 90 units when three stores ask for 120? This Python tool calculates each store’s replenishment request, allocates limited inventory, and reports the remaining supply gap by SKU. Use it to check a single review cycle with a spreadsheet and Python 3.10 or later. It uses only the standard library.
 
-## Run the example
+## Install as a Python dependency
+
+With Python 3.10+ and Git installed, run
+
+```sh
+python -m pip install "git+https://github.com/MOUSAM2001/SupplyChain.git@main"
+```
+
+For reproducible builds replace `main` with a full commit SHA. The package has no runtime dependencies. To run a quick allocation from another project, use
+
+```python
+from supplychain_toolkit import allocate
+
+requests = {"Bengaluru": 61, "Delhi": 39, "Mumbai": 20}
+assert allocate(requests, capacity=90) == {"Bengaluru": 46, "Delhi": 29, "Mumbai": 15}
+```
+
+Pass a mapping of non-empty store IDs to non-negative whole units. Capacity is the quantity available **after** reserves. The function returns a new dictionary.
+
+For a full review cycle, call `plan("supply.csv", "stores.csv")` from the same module. It returns two lists of tuples in the column order defined by `LINES` and `TOTALS`. Alternatively, the installed command `supply-plan supply.csv stores.csv` writes both output files.
+
+## Run the example from a checkout
 
 From the repository folder, run
 

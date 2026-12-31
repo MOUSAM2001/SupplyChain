@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from planner import LINES, STORES, SUPPLY, TOTALS, allocate, plan
+from supplychain_toolkit import LINES, STORES, SUPPLY, TOTALS, allocate, plan
 
 EXAMPLES = Path(__file__).parent / "examples"
 
@@ -25,6 +25,19 @@ class TestAllocation(unittest.TestCase):
     def test_ties_ignore_input_order(self):
         self.assertEqual(allocate({"B": 2, "A": 2}, 1), {"A": 1, "B": 0})
 
+    def test_rejects_invalid_capacity(self):
+        for cap in (-1, 3.5, True):
+            with self.subTest(capacity=cap), self.assertRaises(ValueError):
+                allocate({"A": 2}, cap)
+
+    def test_rejects_invalid_store_requests(self):
+        for needs in ({"A": -1}, {"A": False}, {"A": 2.1}, {" ": 1}, {1: 3}):
+            with self.subTest(needs=needs), self.assertRaises(ValueError):
+                allocate(needs, 3)
+
+    def test_empty_requests(self):
+        self.assertEqual(allocate({}, 5), {})
+
     def test_large_unit_counts(self):
         n = 10**17
         self.assertEqual(allocate({"A": n, "B": n + 1}, 1), {"A": 0, "B": 1})
@@ -44,6 +57,10 @@ class TestReviewCycle(unittest.TestCase):
             with (EXAMPLES / "expected" / f"{name}.csv").open(newline="") as source:
                 expected = list(csv.reader(source))
             self.assertEqual(expected, [list(fields)] + [list(map(str, row)) for row in rows])
+
+    def test_string_paths(self):
+        supply, stores = EXAMPLES / "supply.csv", EXAMPLES / "stores.csv"
+        self.assertEqual(plan(str(supply), str(stores)), plan(supply, stores))
 
     def test_negative_position_and_buffer(self):
         lines, totals = self.run_plan("X,11,2", "X,A,2,1,3,1,1,2,5")
