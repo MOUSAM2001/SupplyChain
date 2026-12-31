@@ -1,0 +1,7 @@
+sku,store,target,position,requested,allocated,unfilled
+BAG-02,Bengaluru,28,15,13,13,0
+BAG-02,Delhi,14,18,0,0,0
+BAG-02,Mumbai,20,2,18,18,0
+TEN-01,Bengaluru,70,9,61,46,15
+TEN-01,Delhi,55,16,39,29,10
+TEN-01,Mumbai,28,8,20,15,5
